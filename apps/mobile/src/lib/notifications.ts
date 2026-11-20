@@ -7,8 +7,10 @@ type NotificationsModule = typeof import('expo-notifications');
 
 // O módulo nativo só existe em builds feitos depois de instalar o
 // expo-notifications; num build antigo, o app segue sem notificações em vez
-// de fechar ao abrir.
+// de fechar ao abrir. Na pré-visualização web o módulo carrega, mas metade
+// das funções não existe e derruba a tela.
 function loadModule(): NotificationsModule | null {
+  if (Platform.OS === 'web') return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- import condicional (ver acima)
     return require('expo-notifications') as NotificationsModule;
