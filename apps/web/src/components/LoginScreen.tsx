@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { AxiosError } from 'axios';
 import { login, resendVerification, verifyTwoFactor, type UserData } from '../api/auth';
 import { completePendingInvite } from '../utils/pendingInvite';
+import { SESSION_EXPIRED_PARAM, getValidToken } from '../utils/session';
 
 function routeForRole(role: UserData['role']): string {
   if (role === 'ALUNO') return '/aluno/painel';
@@ -34,7 +35,7 @@ export function LoginScreen() {
   const [twoFactorStatus, setTwoFactorStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
   useEffect(() => {
-    const token = window.localStorage.getItem('personaltrainr.token');
+    const token = getValidToken();
     const userRaw = window.localStorage.getItem('personaltrainr.user');
     if (!token || !userRaw) return;
     try {
@@ -213,6 +214,12 @@ export function LoginScreen() {
               Esqueci minha senha
             </Link>
           </div>
+
+          {status === 'idle' && searchParams.get(SESSION_EXPIRED_PARAM) === 'expirada' && (
+            <p role="status" className="mt-5 rounded-lg border border-border px-4 py-3 text-sm text-accent">
+              Sua sessão expirou. Entre novamente para continuar.
+            </p>
+          )}
 
           {status === 'error' && (
             <p role="alert" className="mt-5 rounded-lg border border-border px-4 py-3 text-sm text-accent">

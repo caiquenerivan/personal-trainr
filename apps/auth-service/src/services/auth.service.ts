@@ -25,7 +25,7 @@ const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const TOTP_ISSUER = "Personal Trainr";
 const TWO_FACTOR_PENDING_SCOPE = "2fa-pending";
 const BACKUP_CODE_COUNT = 8;
-const WEB_ACCESS_TOKEN_TTL = "1d";
+const WEB_ACCESS_TOKEN_TTL = "7d";
 // O app mobile renova o access token pelo refresh token, então ele pode ser
 // curto; o refresh token dura o bastante para o aluno não ser deslogado
 // entre um treino e outro.
@@ -54,7 +54,7 @@ async function createRefreshToken(userId: string): Promise<string> {
   return rawToken;
 }
 
-// Web recebe só o JWT de 1 dia (guardado em localStorage, onde um refresh
+// Web recebe só o JWT de 7 dias (guardado em localStorage, onde um refresh
 // token de longa duração seria exposto a XSS); mobile recebe access token
 // curto + refresh token, guardados no SecureStore do aparelho.
 async function issueTokens(

@@ -7,6 +7,7 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { PublicRoute, TrainerRoute, StudentRoute, AdminRoute, AuthenticatedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SeoManager } from './components/SeoManager';
+import { SessionWatcher } from './components/SessionWatcher';
 // Páginas públicas pré-renderizadas no build: carregadas sem lazy para o React
 // não trocar o HTML estático por "Carregando..." antes de exibi-las.
 import { LandingPage } from './pages/LandingPage';
@@ -56,6 +57,7 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <SeoManager />
+      <SessionWatcher />
       <Suspense fallback={<PageLoader />}>
         <ErrorBoundary>
         <Routes>

@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { getValidToken, loginPath } from '../utils/session';
 
 function getUser() {
   try {
@@ -10,7 +11,7 @@ function getUser() {
 }
 
 function getToken() {
-  return window.localStorage.getItem('personaltrainr.token');
+  return getValidToken();
 }
 
 export function PublicRoute() {
@@ -30,7 +31,7 @@ export function TrainerRoute() {
   const token = getToken();
   const user = getUser();
 
-  if (!token || !user) return <Navigate to="/login" replace />;
+  if (!token || !user) return <Navigate to={loginPath()} replace />;
   if (user.role !== 'TRAINER') return <Navigate to="/aluno/painel" replace />;
 
   return <Outlet />;
@@ -40,7 +41,7 @@ export function StudentRoute() {
   const token = getToken();
   const user = getUser();
 
-  if (!token || !user) return <Navigate to="/login" replace />;
+  if (!token || !user) return <Navigate to={loginPath()} replace />;
   if (user.role !== 'ALUNO') return <Navigate to="/painel" replace />;
 
   return <Outlet />;
@@ -53,7 +54,7 @@ export function AuthenticatedRoute() {
   const token = getToken();
   const user = getUser();
 
-  if (!token || !user) return <Navigate to="/login" replace />;
+  if (!token || !user) return <Navigate to={loginPath()} replace />;
 
   return <Outlet />;
 }
@@ -62,7 +63,7 @@ export function AdminRoute() {
   const token = getToken();
   const user = getUser();
 
-  if (!token || !user) return <Navigate to="/login" replace />;
+  if (!token || !user) return <Navigate to={loginPath()} replace />;
   if (user.role !== 'ADMIN') {
     return <Navigate to={user.role === 'ALUNO' ? '/aluno/painel' : '/painel'} replace />;
   }
