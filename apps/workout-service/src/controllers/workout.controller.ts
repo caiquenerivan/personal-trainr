@@ -5,7 +5,9 @@ import { workoutService } from "../services/workout.service";
 
 const completeWorkoutSchema = z.object({
   routineExerciseId: z.string().uuid("Invalid routineExerciseId (must be UUID)"),
-  weightUsed: z.number().positive("Weight must be positive").optional().nullable(),
+  weightUsed: z.number().positive("Weight must be positive").max(1000).optional().nullable(),
+  // carga de cada série; null = série feita sem carga informada
+  setWeights: z.array(z.number().positive().max(1000).nullable()).max(30).optional(),
 });
 
 const syncWorkoutSchema = z.object({
@@ -16,6 +18,7 @@ const syncWorkoutSchema = z.object({
         routineExerciseId: z.string().uuid(),
         exerciseId: z.string().uuid(),
         weightUsed: z.number().positive().max(1000).optional().nullable(),
+        setWeights: z.array(z.number().positive().max(1000).nullable()).max(30).optional(),
         completedAt: z.string().datetime({ offset: true }),
       }),
     )
@@ -60,6 +63,7 @@ export async function complete(req: Request, res: Response): Promise<any> {
       alunoId,
       validation.data.routineExerciseId,
       validation.data.weightUsed,
+      validation.data.setWeights,
     );
     return res.status(201).json(result);
   } catch (error: any) {

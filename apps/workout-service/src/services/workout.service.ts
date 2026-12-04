@@ -13,8 +13,19 @@ export type ClientWorkoutLog = {
   routineExerciseId: string;
   exerciseId: string;
   weightUsed?: number | null;
+  setWeights?: Array<number | null>;
   completedAt: string;
 };
+
+// Cargas por série -> o que o log guarda: as séries com carga, e como carga
+// do exercício a informada ou, sem ela, a maior das séries.
+export function resolveWeights(weightUsed?: number | null, setWeights?: Array<number | null>) {
+  const sets = (setWeights ?? []).filter((w): w is number => w != null);
+  return {
+    setWeights: sets,
+    weightUsed: weightUsed ?? (sets.length > 0 ? Math.max(...sets) : null),
+  };
+}
 
 export type SyncResult = {
   clientId: string;
@@ -23,7 +34,12 @@ export type SyncResult = {
 };
 
 export const workoutService = {
-  async completeWorkout(alunoId: string, routineExerciseId: string, weightUsed?: number | null) {
+  async completeWorkout(
+    alunoId: string,
+    routineExerciseId: string,
+    weightUsed?: number | null,
+    setWeights?: Array<number | null>,
+  ) {
     const routineExercise = await prisma.routineExercise.findUnique({
       where: { id: routineExerciseId },
     });
@@ -49,7 +65,7 @@ export const workoutService = {
       alunoId,
       routineExerciseId,
       exerciseId: routineExercise.exerciseId,
-      weightUsed,
+      ...resolveWeights(weightUsed, setWeights),
     });
     if (newSession) {
       notificationService.notifyWorkoutCompleted(alunoId, [routineExerciseId]).catch(() => {});
@@ -120,7 +136,7 @@ export const workoutService = {
         clientId: item.clientId,
         routineExerciseId,
         exerciseId,
-        weightUsed: item.weightUsed ?? null,
+        ...resolveWeights(item.weightUsed, item.setWeights),
         completedAt: new Date(Math.min(completedAtMs, now + CLOCK_SKEW_MS)),
       });
       results.push({ clientId: item.clientId, status: "saved" });
@@ -192,7 +208,7 @@ export const workoutService = {
     return {
       exerciseId,
       name: logs[0]?.exercise?.name ?? null,
-      points: logs.map((l) => ({ date: l.completedAt, weight: l.weightUsed })),
+      points: logs.map((l) => ({ date: l.completedAt, weight: l.weightUsed, sets: l.setWeights })),
     };
   },
 };

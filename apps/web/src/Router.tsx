@@ -29,6 +29,7 @@ const RoutineBuilder = lazy(() => import('./components/RoutineBuilder').then((m)
 const RoutinesPage = lazy(() => import('./pages/RoutinesPage').then((m) => ({ default: m.RoutinesPage })));
 const RoutineViewPage = lazy(() => import('./pages/RoutineViewPage').then((m) => ({ default: m.RoutineViewPage })));
 const RoutineEditPage = lazy(() => import('./pages/RoutineEditPage').then((m) => ({ default: m.RoutineEditPage })));
+const ExerciseDetailPage = lazy(() => import('./pages/ExerciseDetailPage').then((m) => ({ default: m.ExerciseDetailPage })));
 const MeuTreinoPage = lazy(() => import('./pages/MeuTreinoPage').then((m) => ({ default: m.MeuTreinoPage })));
 const TrainerPerfilPage = lazy(() => import('./pages/TrainerPerfilPage').then((m) => ({ default: m.TrainerPerfilPage })));
 const StudentDashboardPage = lazy(() => import('./pages/StudentDashboardPage').then((m) => ({ default: m.StudentDashboardPage })));
@@ -85,6 +86,7 @@ export function AppRouter() {
             <Route path="/progresso/:alunoId/carga" element={<LoadProgressPage />} />
             <Route path="/minha-evolucao" element={<LoadProgressPage />} />
             <Route path="/meu-treino" element={<MeuTreinoPage />} />
+            <Route path="/meu-treino/exercicio/:routineExerciseId" element={<ExerciseDetailPage backTo="/meu-treino" />} />
             <Route path="/perfil" element={<TrainerPerfilPage />} />
           </Route>
         </Route>
@@ -95,6 +97,7 @@ export function AppRouter() {
             <Route path="/aluno/painel" element={<StudentDashboardPage />} />
             <Route path="/aluno/treinos" element={<StudentTreinosPage />} />
             <Route path="/aluno/treino-hoje" element={<StudentTreinoHojePage />} />
+            <Route path="/aluno/treino/:routineExerciseId" element={<ExerciseDetailPage backTo="/aluno/painel" />} />
             <Route path="/aluno/evolucao" element={<LoadProgressPage />} />
             <Route path="/aluno/perfil" element={<StudentPerfilPage />} />
             <Route path="/aluno/personal" element={<StudentPersonalPage />} />

@@ -47,6 +47,23 @@ describe("workoutService", () => {
       routineExerciseId: "re-1",
       exerciseId: "ex-1",
       weightUsed: 40,
+      setWeights: [],
+    });
+  });
+
+  it("guarda a carga de cada série e usa a maior como carga do exercício", async () => {
+    vi.mocked(prisma.routineExercise.findUnique).mockResolvedValue({ id: "re-1", routineId: "r-1", exerciseId: "ex-1" } as any);
+    vi.mocked(prisma.routineAssignment.findFirst).mockResolvedValue({ id: "a-1" } as any);
+    vi.mocked(workoutLogRepository.create).mockResolvedValue({ id: "log-1" } as any);
+
+    await workoutService.completeWorkout("aluno-1", "re-1", null, [20, null, 25, 22.5]);
+
+    expect(workoutLogRepository.create).toHaveBeenCalledWith({
+      alunoId: "aluno-1",
+      routineExerciseId: "re-1",
+      exerciseId: "ex-1",
+      weightUsed: 25,
+      setWeights: [20, 25, 22.5],
     });
   });
 

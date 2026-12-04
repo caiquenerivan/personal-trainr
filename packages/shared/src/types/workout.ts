@@ -41,6 +41,7 @@ export type WorkoutLog = {
   routineExerciseId: string | null;
   exerciseId: string | null;
   weightUsed: number | null;
+  setWeights?: number[];
   completedAt: string;
   clientId?: string | null;
 };
@@ -62,6 +63,8 @@ export type ClientWorkoutLog = {
   routineExerciseId: string;
   exerciseId: string;
   weightUsed?: number | null;
+  // carga de cada série (null = série sem carga informada)
+  setWeights?: Array<number | null>;
   completedAt: string;
 };
 
@@ -87,5 +90,5 @@ export type ExerciseLoadSummary = {
 export type ExerciseLoadHistory = {
   exerciseId: string;
   name: string | null;
-  points: Array<{ date: string; weight: number | null }>;
+  points: Array<{ date: string; weight: number | null; sets?: number[] }>;
 };

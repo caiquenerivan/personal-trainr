@@ -198,7 +198,10 @@ model WorkoutLog {
   routineExercise   RoutineExercise? @relation(fields: [routineExerciseId], references: [id], onDelete: SetNull)
   exerciseId        String?
   exercise          Exercise?        @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  // maior carga entre as séries (usada nos resumos e no gráfico de evolução)
   weightUsed        Float?
+  // carga de cada série, na ordem feita; vazio quando só a carga única foi informada
+  setWeights        Float[]          @default([])
   completedAt       DateTime         @default(now())
   // id gerado pelo app ao registrar offline: torna a sincronização idempotente
   clientId          String?          @unique

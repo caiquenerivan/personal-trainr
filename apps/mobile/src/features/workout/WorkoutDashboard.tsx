@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
@@ -19,7 +20,6 @@ import { SyncBanner } from '../../components/SyncBanner';
 import { Text } from '../../components/Text';
 import { colors, fonts, radius } from '../../theme';
 import { CelebrationModal } from './CelebrationModal';
-import { ExerciseDetailModal } from './ExerciseDetailModal';
 import { ExerciseRow } from './ExerciseRow';
 import { HistoryCard } from './HistoryCard';
 import { LetterSelector } from './LetterSelector';
@@ -47,11 +47,10 @@ export function WorkoutDashboard({ variant }: { variant: 'student' | 'trainer' }
 
   const workout = useActiveWorkout(userId);
   const hasSavedWorkout = useActiveWorkoutStore((s) => !!s.byUser[userId]);
-  const { selectDay, toggle, setWeight, stopRest, reset } = useActiveWorkoutStore.getState();
+  const { selectDay, toggle, stopRest, reset } = useActiveWorkoutStore.getState();
   const syncStatus = useSyncStatus();
   const isPremium = usePremium((s) => s.isPremium);
 
-  const [detail, setDetail] = useState<RoutineExercise | null>(null);
   const [celebrated, setCelebrated] = useState<string | null>(null);
   const [historyVersion, setHistoryVersion] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -98,12 +97,11 @@ export function WorkoutDashboard({ variant }: { variant: 'student' | 'trainer' }
   });
 
   const handleToggle = (item: RoutineExercise) => toggle(userId, item.id, item.restTime);
-  const handleWeight = (id: string, value: string) => setWeight(userId, id, value);
   const handleRestDone = () => stopRest(userId);
   // anúncio só para o aluno do plano grátis (nunca no Meu Treino do personal)
   const openDetail = (item: RoutineExercise) => {
     if (variant === 'student' && user.role === 'ALUNO' && !isPremium) maybeShowExerciseAd();
-    setDetail(item);
+    router.push({ pathname: '/treino/[id]', params: { id: item.id, from: variant } });
   };
 
   function handleFinish() {
@@ -224,9 +222,7 @@ export function WorkoutDashboard({ variant }: { variant: 'student' | 'trainer' }
                         key={item.id}
                         item={item}
                         checked={!!workout.checked[item.id]}
-                        weight={workout.weights[item.id] ?? ''}
                         onToggle={handleToggle}
-                        onWeightChange={handleWeight}
                         onOpenDetail={openDetail}
                       />
                     ))}
@@ -256,7 +252,6 @@ export function WorkoutDashboard({ variant }: { variant: 'student' | 'trainer' }
         <HistoryCard entries={history} />
       </ScrollView>
 
-      <ExerciseDetailModal item={detail} onClose={() => setDetail(null)} />
       <ObjectiveModal open={editingObjective} onClose={() => setEditingObjective(false)} />
       <CelebrationModal
         title={celebrated}

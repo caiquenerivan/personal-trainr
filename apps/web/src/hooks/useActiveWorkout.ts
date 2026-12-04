@@ -13,9 +13,27 @@ type Saved = {
   routineId: string;
   letter: string;
   checked: Record<string, boolean>;
+  // carga única digitada na lista (versão antiga): vira o valor inicial das séries
   weights: Record<string, string>;
+  // carga de cada série, por exercício da rotina
+  sets?: Record<string, string[]>;
+  // exercícios já salvos pelo "Concluir" da página de detalhes: o Finalizar não reenvia
+  logged?: Record<string, boolean>;
   updatedAt: number;
 };
+
+// "40", "40,5", "40.5 kg" -> número; vazio ou inválido -> null.
+export function parseWeight(value: string | undefined): number | null {
+  if (!value) return null;
+  const n = Number(value.replace(',', '.').replace(/[^\d.]/g, ''));
+  return Number.isFinite(n) && n > 0 && n <= 1000 ? n : null;
+}
+
+// Cargas das séries para enviar; undefined quando nenhuma foi digitada.
+export function setWeightsToSend(values: string[] | undefined): Array<number | null> | undefined {
+  const parsed = (values ?? []).map(parseWeight);
+  return parsed.some((w) => w != null) ? parsed : undefined;
+}
 
 const KEY = 'activeWorkout';
 // Treino marcado e não finalizado há mais que isso é de outro dia: começa de
@@ -81,6 +99,8 @@ export function useActiveWorkout() {
     letter: state?.letter ?? 'A',
     checked: state?.checked ?? {},
     weights: state?.weights ?? {},
+    sets: state?.sets ?? {},
+    logged: state?.logged ?? {},
 
     // Chamado ao carregar a rotina e o histórico.
     restore(routine: RoutineLike, logs: LogLike[]) {
@@ -95,6 +115,26 @@ export function useActiveWorkout() {
         letter: nextLetter(routine, logs),
         checked: {},
         weights: sameRoutine ? saved!.weights : {},
+        sets: sameRoutine ? (saved!.sets ?? {}) : {},
+        updatedAt: Date.now(),
+      });
+    },
+
+    // Página de detalhes aberta direto (link ou recarga): usa o treino salvo
+    // ou começa um no dia do exercício, sem olhar o histórico.
+    ensure(routine: RoutineLike, letter: string) {
+      const saved = read();
+      if (saved && saved.routineId === routine.id && Date.now() - saved.updatedAt < MAX_AGE_MS) {
+        setState(saved);
+        return;
+      }
+      const sameRoutine = saved?.routineId === routine.id;
+      save({
+        routineId: routine.id,
+        letter,
+        checked: {},
+        weights: sameRoutine ? saved!.weights : {},
+        sets: sameRoutine ? (saved!.sets ?? {}) : {},
         updatedAt: Date.now(),
       });
     },
@@ -104,7 +144,24 @@ export function useActiveWorkout() {
     },
 
     toggle(id: string) {
-      update((prev) => ({ checked: { ...prev.checked, [id]: !prev.checked[id] } }));
+      // já salvo pelo Concluir: continua marcado
+      update((prev) => (prev.logged?.[id] ? {} : { checked: { ...prev.checked, [id]: !prev.checked[id] } }));
+    },
+
+    setSetWeight(id: string, index: number, value: string, series: number) {
+      update((prev) => {
+        const current = prev.sets?.[id] ?? Array.from({ length: series }, () => prev.weights[id] ?? '');
+        const next = Array.from({ length: series }, (_, i) => (i === index ? value : (current[i] ?? '')));
+        return { sets: { ...prev.sets, [id]: next } };
+      });
+    },
+
+    // Exercício salvo no servidor pelo Concluir: marcado e fora do Finalizar.
+    markLogged(id: string) {
+      update((prev) => ({
+        checked: { ...prev.checked, [id]: true },
+        logged: { ...prev.logged, [id]: true },
+      }));
     },
 
     setWeight(id: string, value: string) {
@@ -115,7 +172,11 @@ export function useActiveWorkout() {
     // selecionada a próxima letra.
     finish(routine: RoutineLike) {
       const letters = routineLetters(routine);
-      update((prev) => ({ checked: {}, letter: letters[(letters.indexOf(prev.letter) + 1) % letters.length] }));
+      update((prev) => ({
+        checked: {},
+        logged: {},
+        letter: letters[(letters.indexOf(prev.letter) + 1) % letters.length],
+      }));
     },
 
     clear() {

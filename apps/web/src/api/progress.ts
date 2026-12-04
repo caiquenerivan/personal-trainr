@@ -16,7 +16,8 @@ export type ExerciseLoadSummary = {
 export type ExerciseLoadHistory = {
   exerciseId: string;
   name: string | null;
-  points: Array<{ date: string; weight: number | null }>;
+  // sets: carga de cada série naquele dia (vazio em registros antigos, de carga única)
+  points: Array<{ date: string; weight: number | null; sets?: number[] }>;
 };
 
 // alunoId ausente = o próprio usuário logado; com alunoId = visão do personal sobre o aluno

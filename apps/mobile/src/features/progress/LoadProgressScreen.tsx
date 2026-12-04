@@ -41,8 +41,9 @@ export function LoadProgressScreen({
   }, [summary.data, query]);
 
   const chartPoints = (history.data?.points ?? []).filter(
-    (p): p is { date: string; weight: number } => p.weight != null,
+    (p): p is { date: string; weight: number; sets?: number[] } => p.weight != null,
   );
+  const hasSets = chartPoints.some((p) => (p.sets?.length ?? 0) > 0);
 
   return (
     <ScrollView
@@ -144,11 +145,17 @@ export function LoadProgressScreen({
             <View style={styles.table}>
               <View style={[styles.tableRow, styles.tableHead]}>
                 <Text style={styles.th}>Data</Text>
-                <Text style={styles.th}>Carga</Text>
+                {hasSets && <Text style={[styles.th, styles.setsCol]}>Séries</Text>}
+                <Text style={styles.th}>{hasSets ? 'Maior' : 'Carga'}</Text>
               </View>
               {[...chartPoints].reverse().map((p, i) => (
                 <View key={i} style={styles.tableRow}>
                   <Text>{formatDate(p.date)}</Text>
+                  {hasSets && (
+                    <Text style={[styles.setsCol, styles.setsText]}>
+                      {p.sets?.length ? p.sets.map(formatNum).join(' · ') : '—'}
+                    </Text>
+                  )}
                   <Text>{formatKg(p.weight)}</Text>
                 </View>
               ))}
@@ -248,5 +255,7 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(255,255,255,0.05)',
   },
   tableHead: { backgroundColor: colors.card, borderTopWidth: 0 },
+  setsCol: { flex: 1, marginHorizontal: 12 },
+  setsText: { color: colors.textSecondary },
   th: { fontFamily: fonts.bodyBold, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, color: colors.textSecondary },
 });

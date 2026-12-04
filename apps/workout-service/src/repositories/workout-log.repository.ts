@@ -7,6 +7,7 @@ export const workoutLogRepository = {
     routineExerciseId: string;
     exerciseId: string;
     weightUsed?: number | null;
+    setWeights?: number[];
   }): Promise<WorkoutLog> {
     return prisma.workoutLog.create({ data });
   },
@@ -27,6 +28,7 @@ export const workoutLogRepository = {
       routineExerciseId: string | null;
       exerciseId: string;
       weightUsed: number | null;
+      setWeights: number[];
       completedAt: Date;
     }>,
   ): Promise<number> {
@@ -47,6 +49,7 @@ export const workoutLogRepository = {
       orderBy: { completedAt: "asc" },
       select: {
         weightUsed: true,
+        setWeights: true,
         completedAt: true,
         exerciseId: true,
         exercise: { select: { name: true, muscle: true } },

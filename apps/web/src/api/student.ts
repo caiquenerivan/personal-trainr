@@ -21,10 +21,15 @@ export async function getMyAssignments() {
   return response.data.assignments;
 }
 
-export async function completeExercise(routineExerciseId: string, weightUsed?: number | null) {
+export async function completeExercise(
+  routineExerciseId: string,
+  weightUsed?: number | null,
+  setWeights?: Array<number | null>,
+) {
   const response = await api.post('/api/workout/complete', {
     routineExerciseId,
     weightUsed: weightUsed ?? null,
+    ...(setWeights ? { setWeights } : {}),
   });
   return response.data;
 }

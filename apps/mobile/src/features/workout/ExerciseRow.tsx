@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { CheckSquare, Square } from 'lucide-react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { CheckSquare, ChevronRight, Square } from 'lucide-react-native';
 import type { RoutineExercise } from '@personaltrainr/shared';
 import { Text } from '../../components/Text';
 import { colors, fonts, radius, touchTarget } from '../../theme';
@@ -8,21 +8,16 @@ import { colors, fonts, radius, touchTarget } from '../../theme';
 type ExerciseRowProps = {
   item: RoutineExercise;
   checked: boolean;
-  weight: string;
   onToggle: (item: RoutineExercise) => void;
-  onWeightChange: (id: string, value: string) => void;
   onOpenDetail: (item: RoutineExercise) => void;
 };
 
-// Linha do "Treino do dia" do painel web. No web a carga some no celular
-// (hidden sm:block); no app ela fica visível, porque é aqui que o aluno
-// registra a carga na academia.
+// Linha do "Treino do dia". A carga de cada série é registrada na página do
+// exercício, aberta pelo "Ver" (ou tocando na linha).
 export const ExerciseRow = memo(function ExerciseRow({
   item,
   checked,
-  weight,
   onToggle,
-  onWeightChange,
   onOpenDetail,
 }: ExerciseRowProps) {
   return (
@@ -57,17 +52,15 @@ export const ExerciseRow = memo(function ExerciseRow({
         {item.instructions ? <Text style={styles.instructions}>{item.instructions}</Text> : null}
       </View>
 
-      <TextInput
-        value={weight}
-        onChangeText={(v) => onWeightChange(item.id, v)}
-        placeholder="Carga"
-        placeholderTextColor={colors.textSecondary}
-        keyboardType="decimal-pad"
-        selectionColor={colors.accent}
-        maxLength={6}
-        style={styles.weight}
-        accessibilityLabel={`Carga em kg de ${item.exercise.name}`}
-      />
+      <Pressable
+        onPress={() => onOpenDetail(item)}
+        style={({ pressed }) => [styles.view, pressed && styles.viewPressed]}
+        accessibilityRole="button"
+        accessibilityLabel={`Ver detalhes de ${item.exercise.name}`}
+      >
+        <Text style={styles.viewText}>Ver</Text>
+        <ChevronRight size={14} color={colors.accent} />
+      </Pressable>
     </Pressable>
   );
 });
@@ -102,16 +95,16 @@ const styles = StyleSheet.create({
   },
   restText: { fontSize: 10, color: colors.textSecondary },
   instructions: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.accent },
-  weight: {
-    width: 64,
+  view: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
     height: touchTarget,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.base,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    fontFamily: fonts.body,
-    fontSize: 13,
+    borderColor: 'rgba(175,145,80,0.6)',
+    paddingHorizontal: 12,
   },
+  viewPressed: { backgroundColor: 'rgba(175,145,80,0.15)' },
+  viewText: { fontFamily: fonts.bodyBold, fontSize: 12, textTransform: 'uppercase', color: colors.accent },
 });

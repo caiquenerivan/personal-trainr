@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ObjectiveCard } from '../components/ObjectiveCard';
 import { getMyRoutine, completeExercise, getWorkoutHistory, getDashboard } from '../api/student';
 import { listMyRoutines, assignRoutine } from '../api/connections';
 import { userGet, userSet } from '../utils/userStorage';
-import { useActiveWorkout } from '../hooks/useActiveWorkout';
+import { setWeightsToSend, useActiveWorkout } from '../hooks/useActiveWorkout';
 import { Modal } from '../components/Modal';
 import {
   Flame,
@@ -15,6 +16,7 @@ import {
   Trophy,
   Activity,
   AlertCircle,
+  ChevronRight,
   RotateCcw,
 } from 'lucide-react';
 
@@ -90,8 +92,10 @@ export function MeuTreinoPage() {
 
   // Workout execution states
   const checkedExercises = workout.checked;
-  const weightsUsed = workout.weights;
-  const [detailTarget, setDetailTarget] = useState<ExerciseDetail | null>(null);
+  const setWeights = workout.sets;
+  const loggedExercises = workout.logged;
+  const navigate = useNavigate();
+  const openDetail = (id: string) => navigate(`/meu-treino/exercicio/${id}`);
   const [finishingWorkout, setFinishingWorkout] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [completedWorkoutTitle, setCompletedWorkoutTitle] = useState('');
@@ -264,10 +268,6 @@ export function MeuTreinoPage() {
     workout.toggle(id);
   };
 
-  const handleWeightChange = (id: string, value: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    e.stopPropagation();
-    workout.setWeight(id, value);
-  };
 
   const totalExercises = activeExercises.length;
   const completedCount = activeExercises.filter((e) => checkedExercises[e.id]).length;
@@ -279,12 +279,14 @@ export function MeuTreinoPage() {
 
     try {
       const completedExercises = activeExercises.filter((e) => checkedExercises[e.id]);
-      const targetExercises = completedExercises.length > 0 ? completedExercises : activeExercises;
+      // os já concluídos na página de detalhes foram salvos lá
+      const targetExercises = (completedExercises.length > 0 ? completedExercises : activeExercises).filter(
+        (e) => !loggedExercises[e.id],
+      );
 
       await Promise.all(
         targetExercises.map((ex) => {
-          const weightValue = weightsUsed[ex.id] ? parseFloat(weightsUsed[ex.id]) : null;
-          return completeExercise(ex.id, weightValue);
+          return completeExercise(ex.id, null, setWeightsToSend(setWeights[ex.id]));
         })
       );
 
@@ -549,7 +551,7 @@ export function MeuTreinoPage() {
                   return (
                     <div
                       key={item.id}
-                      onClick={() => setDetailTarget(item)}
+                      onClick={() => openDetail(item.id)}
                       className={`flex items-center gap-4 rounded-xl border p-4 cursor-pointer transition hover:border-accent/40 ${
                         isChecked
                           ? 'border-accent/30 bg-accent/5'
@@ -584,16 +586,29 @@ export function MeuTreinoPage() {
                         )}
                       </div>
 
-                      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          value={weightsUsed[item.id] ?? ''}
-                          onChange={(e) => handleWeightChange(item.id, e.target.value, e)}
-                          placeholder="Carga"
-                          className="w-16 sm:w-20 rounded-lg border border-border bg-base px-2 py-2 text-xs text-text-primary text-center font-number outline-none focus:border-accent"
-                        />
-                      </div>
+                      <button
+
+                        type="button"
+
+                        onClick={(e) => {
+
+                          e.stopPropagation();
+
+                          openDetail(item.id);
+
+                        }}
+
+                        className="flex shrink-0 items-center gap-1 rounded-lg border border-accent/60 px-3 py-2 font-body text-xs font-bold uppercase text-accent transition hover:bg-accent hover:text-black"
+
+                        aria-label={`Ver detalhes de ${item.exercise.name}`}
+
+                      >
+
+                        Ver
+
+                        <ChevronRight size={14} />
+
+                      </button>
                     </div>
                   );
                 })}
@@ -677,62 +692,6 @@ export function MeuTreinoPage() {
         </div>
       </div>
 
-      {/* Exercise Detail Modal */}
-      <Modal open={!!detailTarget} onClose={() => setDetailTarget(null)} title="Detalhes do Exercício">
-        {detailTarget && (
-          <div className="space-y-5">
-            <div>
-              <span className="text-[10px] uppercase font-bold text-accent tracking-widest">Exercício</span>
-              <h3 className="font-title text-xl uppercase text-text-primary mt-1">
-                {detailTarget.exercise.name}
-              </h3>
-              {detailTarget.exercise.muscle && (
-                <span className="inline-block mt-2 rounded bg-base px-2.5 py-1 text-[10px] uppercase font-bold text-text-primary border border-border">
-                  Grupo Muscular: {detailTarget.exercise.muscle}
-                </span>
-              )}
-            </div>
-
-            {detailTarget.exercise.gifUrl && (
-              <div className="overflow-hidden rounded-xl bg-base border border-border/60 aspect-video flex items-center justify-center">
-                <img
-                  src={detailTarget.exercise.gifUrl}
-                  alt={detailTarget.exercise.name}
-                  loading="lazy"
-                  className="max-h-full object-contain"
-                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                />
-              </div>
-            )}
-
-            {detailTarget.instructions && (
-
-              <div className="space-y-1.5">
-
-                <span className="text-[10px] uppercase font-bold text-text-secondary tracking-widest">Instrução do personal</span>
-
-                <p className="rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm text-text-primary leading-relaxed">
-
-                  {detailTarget.instructions}
-
-                </p>
-
-              </div>
-
-            )}
-
-
-            {detailTarget.exercise.observations && (
-              <div className="space-y-1.5">
-                <span className="text-[10px] uppercase font-bold text-text-secondary tracking-widest">Observações</span>
-                <p className="rounded-xl border border-border bg-base px-4 py-3 text-sm text-text-primary leading-relaxed">
-                  {detailTarget.exercise.observations}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-      </Modal>
 
       {/* Celebration Modal */}
       <Modal open={showCelebration} onClose={() => setShowCelebration(false)} title="TREINO CONCLUÍDO!">

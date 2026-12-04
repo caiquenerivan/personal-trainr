@@ -156,7 +156,10 @@ export function LoadProgress({ alunoId }: LoadProgressProps) {
     );
   }
 
-  const chartPoints = (history?.points ?? []).filter((p): p is { date: string; weight: number } => p.weight != null);
+  const chartPoints = (history?.points ?? []).filter(
+    (p): p is { date: string; weight: number; sets?: number[] } => p.weight != null,
+  );
+  const hasSets = chartPoints.some((p) => (p.sets?.length ?? 0) > 0);
 
   return (
     <div className="space-y-5">
@@ -232,13 +235,19 @@ export function LoadProgress({ alunoId }: LoadProgressProps) {
                 <thead className="sticky top-0 bg-card text-[11px] uppercase tracking-wider text-text-secondary">
                   <tr>
                     <th className="px-3 py-2 text-left font-semibold">Data</th>
-                    <th className="px-3 py-2 text-right font-semibold">Carga</th>
+                    {hasSets && <th className="px-3 py-2 text-left font-semibold">Séries</th>}
+                    <th className="px-3 py-2 text-right font-semibold">{hasSets ? 'Maior' : 'Carga'}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[...chartPoints].reverse().map((p, i) => (
                     <tr key={i} className="border-t border-white/5 text-text-primary">
                       <td className="px-3 py-2">{formatDate(p.date)}</td>
+                      {hasSets && (
+                        <td className="px-3 py-2 text-text-secondary">
+                          {p.sets?.length ? p.sets.map(formatNum).join(' · ') : '—'}
+                        </td>
+                      )}
                       <td className="px-3 py-2 text-right">{formatKg(p.weight)}</td>
                     </tr>
                   ))}
