@@ -6,3 +6,5 @@ export * from './api/workout';
 export * from './api/trainer';
 export * from './types/connection';
 export * from './api/connection';
+export * from './types/feedback';
+export * from './api/feedback';

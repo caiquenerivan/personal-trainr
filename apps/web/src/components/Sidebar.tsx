@@ -10,6 +10,7 @@ import {
   TrendingUp,
   Dumbbell,
   User,
+  MessageSquare,
   LogOut,
   X,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ const menuItems = [
   { label: 'Minha Evolução', to: '/minha-evolucao', icon: TrendingUp },
   { label: 'Progresso', to: '/progresso', icon: BarChart3 },
   { label: 'Perfil', to: '/perfil', icon: User },
+  { label: 'Sugestões', to: '/feedback', icon: MessageSquare },
 ];
 
 type SidebarProps = {

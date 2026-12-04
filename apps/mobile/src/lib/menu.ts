@@ -6,6 +6,7 @@ import {
   Home,
   LayoutDashboard,
   Library,
+  MessageSquare,
   TrendingUp,
   User,
   Users,
@@ -20,6 +21,7 @@ const alunoMenu: MenuItem[] = [
   { route: 'evolucao', label: 'Evolução', icon: TrendingUp },
   { route: 'personal', label: 'Personal', icon: Users },
   { route: 'perfil', label: 'Perfil', icon: User },
+  { route: 'feedback', label: 'Sugestões', icon: MessageSquare },
 ];
 
 const trainerMenu: MenuItem[] = [
@@ -31,6 +33,7 @@ const trainerMenu: MenuItem[] = [
   { route: 'evolucao', label: 'Minha Evolução', icon: TrendingUp },
   { route: 'progresso', label: 'Progresso', icon: BarChart3 },
   { route: 'perfil', label: 'Perfil', icon: User },
+  { route: 'feedback', label: 'Sugestões', icon: MessageSquare },
 ];
 
 export function menuForRole(role: Role): MenuItem[] {

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import * as exerciseController from "../controllers/exercise.controller";
 import * as routineController from "../controllers/routine.controller";
 import * as workoutController from "../controllers/workout.controller";
@@ -7,6 +8,7 @@ import * as connectionController from "../controllers/connection.controller";
 import * as dashboardController from "../controllers/dashboard.controller";
 import * as ratingController from "../controllers/rating.controller";
 import * as notificationController from "../controllers/notification.controller";
+import * as feedbackController from "../controllers/feedback.controller";
 import { requireRole, requireAnyRole } from "../middlewares/auth-context.middleware";
 
 const router = Router();
@@ -60,5 +62,17 @@ router.get("/students/:alunoId/progress", requireRole("TRAINER"), workoutControl
 router.post("/notifications/token", requireAnyRole("ALUNO", "TRAINER"), notificationController.registerToken);
 router.post("/notifications/token/remove", requireAnyRole("ALUNO", "TRAINER"), notificationController.removeToken);
 router.get("/students/:alunoId/progress/:exerciseId", requireRole("TRAINER"), workoutController.studentProgress);
+
+// Feedback: no máximo 5 envios a cada 10 minutos por usuário, para evitar spam.
+const feedbackLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `feedback:${req.user?.id ?? "anon"}`,
+  message: { message: "Você enviou muitas mensagens em pouco tempo. Tente de novo em alguns minutos." },
+});
+router.get("/feedback/exercises", requireAnyRole("ALUNO", "TRAINER"), feedbackController.listExercises);
+router.post("/feedback", requireAnyRole("ALUNO", "TRAINER"), feedbackLimiter, feedbackController.create);
 
 export default router;

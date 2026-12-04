@@ -1,5 +1,5 @@
 import { AxiosError, create as createAxios, type InternalAxiosRequestConfig } from 'axios';
-import { createAuthApi, createConnectionApi, createTrainerApi, createWorkoutApi } from '@personaltrainr/shared';
+import { createAuthApi, createConnectionApi, createFeedbackApi, createTrainerApi, createWorkoutApi } from '@personaltrainr/shared';
 import { API_URL } from './config';
 import { getAccessToken, getRefreshToken, saveTokens, saveUser } from './sessionStorage';
 
@@ -14,6 +14,7 @@ export const api = createAxios({ baseURL: API_URL, timeout: TIMEOUT_MS });
 export const workoutApi = createWorkoutApi(api);
 export const trainerApi = createTrainerApi(api);
 export const connectionApi = createConnectionApi(api);
+export const feedbackApi = createFeedbackApi(api);
 // Rotas de conta que exigem estar logado (ex.: excluir conta).
 export const accountApi = createAuthApi(api);
 

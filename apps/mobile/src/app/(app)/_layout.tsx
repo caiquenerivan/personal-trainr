@@ -29,6 +29,7 @@ export default function AppLayout() {
       <Drawer.Screen name="index" />
       <Drawer.Screen name="evolucao" />
       <Drawer.Screen name="perfil" />
+      <Drawer.Screen name="feedback" />
       {/* página do exercício do treino do dia (fora do menu) */}
       <Drawer.Screen name="treino/[id]" />
       <Drawer.Protected guard={!isTrainer}>

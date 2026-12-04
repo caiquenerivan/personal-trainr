@@ -96,6 +96,7 @@ const adminWorkoutRoutes: [string, string][] = [
   ["/api/admin/stats", "/api/admin/stats"],
   ["/api/admin/exercises", "/api/admin/exercises"],
   ["/api/admin/connections", "/api/admin/connections"],
+  ["/api/admin/feedback", "/api/admin/feedback"],
 ];
 for (const [mountPath, targetPath] of adminWorkoutRoutes) {
   app.use(mountPath, authenticate, proxyTo(WORKOUT_SERVICE_URL, targetPath));
@@ -112,6 +113,7 @@ const workoutRoutes: [string, string][] = [
   ["/api/my-routine", "/api/my-routine"],
   ["/api/my-assignments", "/api/my-assignments"],
   ["/api/notifications", "/api/notifications"],
+  ["/api/feedback", "/api/feedback"],
 ];
 
 for (const [mountPath, targetPath] of workoutRoutes) {

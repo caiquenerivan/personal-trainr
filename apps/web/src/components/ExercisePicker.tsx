@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import type { ApiExercise } from '../api/exercises';
 
+type PickerOption = Pick<ApiExercise, 'id' | 'name' | 'muscle'>;
+
 type ExercisePickerProps = {
-  options: ApiExercise[];
+  options: PickerOption[];
   value: string;
   onChange: (exerciseId: string) => void;
   required?: boolean;
@@ -74,7 +76,7 @@ export function ExercisePicker({ options, value, onChange, required }: ExerciseP
     item?.scrollIntoView({ block: 'nearest' });
   }, [highlight]);
 
-  const choose = (opt: ApiExercise) => {
+  const choose = (opt: PickerOption) => {
     onChange(opt.id);
     setQuery('');
     setOpen(false);

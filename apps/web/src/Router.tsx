@@ -42,6 +42,8 @@ const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage').t
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
 const AdminSubscriptionsPage = lazy(() => import('./pages/admin/AdminSubscriptionsPage').then((m) => ({ default: m.AdminSubscriptionsPage })));
 const AdminExercisesPage = lazy(() => import('./pages/admin/AdminExercisesPage').then((m) => ({ default: m.AdminExercisesPage })));
+const AdminFeedbackPage = lazy(() => import('./pages/admin/AdminFeedbackPage').then((m) => ({ default: m.AdminFeedbackPage })));
+const FeedbackPage = lazy(() => import('./pages/FeedbackPage').then((m) => ({ default: m.FeedbackPage })));
 const AdminPerfilPage = lazy(() => import('./pages/admin/AdminPerfilPage').then((m) => ({ default: m.AdminPerfilPage })));
 const LoadProgressPage = lazy(() => import('./pages/LoadProgressPage').then((m) => ({ default: m.LoadProgressPage })));
 const DeleteAccountPage = lazy(() => import('./pages/DeleteAccountPage').then((m) => ({ default: m.DeleteAccountPage })));
@@ -88,6 +90,7 @@ export function AppRouter() {
             <Route path="/meu-treino" element={<MeuTreinoPage />} />
             <Route path="/meu-treino/exercicio/:routineExerciseId" element={<ExerciseDetailPage backTo="/meu-treino" />} />
             <Route path="/perfil" element={<TrainerPerfilPage />} />
+            <Route path="/feedback" element={<FeedbackPage />} />
           </Route>
         </Route>
 
@@ -101,6 +104,7 @@ export function AppRouter() {
             <Route path="/aluno/evolucao" element={<LoadProgressPage />} />
             <Route path="/aluno/perfil" element={<StudentPerfilPage />} />
             <Route path="/aluno/personal" element={<StudentPersonalPage />} />
+            <Route path="/aluno/feedback" element={<FeedbackPage />} />
           </Route>
         </Route>
 
@@ -111,6 +115,7 @@ export function AppRouter() {
             <Route path="/admin/usuarios" element={<AdminUsersPage />} />
             <Route path="/admin/assinaturas" element={<AdminSubscriptionsPage />} />
             <Route path="/admin/exercicios" element={<AdminExercisesPage />} />
+            <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
             <Route path="/admin/perfil" element={<AdminPerfilPage />} />
           </Route>
         </Route>
