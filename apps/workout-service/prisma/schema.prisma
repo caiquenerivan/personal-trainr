@@ -113,6 +113,14 @@ model User {
   feedbacks      Feedback[]
 }
 
+// Verificação do CREF pelo admin (não há API oficial do CONFEF): só o
+// personal verificado aparece na busca de personais.
+enum CrefStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
 model TrainerProfile {
   id              String  @id @default(uuid())
   userId          String  @unique
@@ -123,6 +131,12 @@ model TrainerProfile {
   experienceYears Int?
   specialties     String?
   website         String?
+  crefStatus          CrefStatus @default(PENDING)
+  // foto da carteira do CREF no Cloudinary (privada); apagada após a análise
+  crefCardPublicId    String?
+  crefSubmittedAt     DateTime?
+  crefReviewedAt      DateTime?
+  crefRejectionReason String?
 }
 
 model Subscription {

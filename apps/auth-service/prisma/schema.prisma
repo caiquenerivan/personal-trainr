@@ -166,6 +166,14 @@ model OAuthAccount {
 }
 
 // 3. Tabela exclusiva para dados profissionais do Personal
+// Verificação do CREF pelo admin (não há API oficial do CONFEF): só o
+// personal verificado aparece na busca de personais.
+enum CrefStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
 model TrainerProfile {
   id              String  @id @default(uuid())
   userId          String  @unique
@@ -177,6 +185,12 @@ model TrainerProfile {
   experienceYears Int?
   specialties     String? // Ex: "Hipertrofia, Emagrecimento"
   website         String?
+  crefStatus          CrefStatus @default(PENDING)
+  // foto da carteira do CREF no Cloudinary (privada); apagada após a análise
+  crefCardPublicId    String?
+  crefSubmittedAt     DateTime?
+  crefReviewedAt      DateTime?
+  crefRejectionReason String?
 }
 
 // 6. Assinatura do plano (só para Personal Trainers)

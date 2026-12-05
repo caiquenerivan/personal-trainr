@@ -39,7 +39,12 @@ vi.mock("../../repositories/trainerProfile.repository", () => ({
     findByUserId: vi.fn(),
     findByCref: vi.fn(),
     upsert: vi.fn(),
+    setCrefCard: vi.fn(),
   },
+}));
+vi.mock("../upload.service", () => ({
+  uploadCrefCard: vi.fn().mockResolvedValue("cref-cards/nova"),
+  deleteCrefCard: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("../../repositories/subscription.repository", () => ({
   subscriptionRepository: {
@@ -217,7 +222,7 @@ describe("authService.register", () => {
 
     expect(trainerProfileRepository.upsert).toHaveBeenCalledWith(
       "trainer-1",
-      expect.objectContaining({ cref: "123456-G", crefState: "SP", crefCity: "São Paulo" }),
+      expect.objectContaining({ cref: "123456-G/SP", crefState: "SP", crefCity: "São Paulo" }),
     );
     expect(subscriptionRepository.createDefault).toHaveBeenCalledWith("trainer-1");
   });
@@ -697,6 +702,83 @@ describe("authService.updateTrainerProfile", () => {
     });
 
     expect(result.trainerProfile.experienceYears).toBe(5);
+  });
+});
+
+describe("verificação do CREF", () => {
+  const profile = {
+    id: "tp-1",
+    userId: "trainer-1",
+    cref: "123456-G/SP",
+    crefState: "SP" as any,
+    crefCity: "São Paulo",
+    experienceYears: null,
+    specialties: null,
+    website: null,
+    crefStatus: "VERIFIED" as any,
+    crefCardPublicId: "cref-cards/antiga",
+    crefSubmittedAt: null,
+    crefReviewedAt: new Date(),
+    crefRejectionReason: null,
+  };
+
+  it("recusa no cadastro um CREF fora do formato", async () => {
+    vi.mocked(userRepository.findByEmail).mockResolvedValue(null);
+    vi.mocked(userRepository.findByUsername).mockResolvedValue(null);
+    await expect(
+      authService.register({
+        name: "P",
+        email: "p@example.com",
+        password: "senha123",
+        role: "TRAINER",
+        username: "p",
+        cref: "999",
+        crefState: "SP",
+        crefCity: "São Paulo",
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("trocar o CREF volta a conta para pendente e apaga a carteira antiga", async () => {
+    const { deleteCrefCard } = await import("../upload.service");
+    vi.mocked(trainerProfileRepository.findByCref).mockResolvedValue(null);
+    vi.mocked(trainerProfileRepository.findByUserId).mockResolvedValue(profile);
+    vi.mocked(trainerProfileRepository.upsert).mockImplementation(async (_id, data) => ({ ...profile, ...data }) as any);
+
+    const result = await authService.updateTrainerProfile("trainer-1", "TRAINER", {
+      cref: "654321-G",
+      crefState: "SP" as any,
+      crefCity: "São Paulo",
+    });
+
+    expect(trainerProfileRepository.upsert).toHaveBeenCalledWith(
+      "trainer-1",
+      expect.objectContaining({ cref: "654321-G/SP", crefStatus: "PENDING", crefCardPublicId: null }),
+    );
+    expect(deleteCrefCard).toHaveBeenCalledWith("cref-cards/antiga");
+    expect(result.trainerProfile).not.toHaveProperty("crefCardPublicId");
+  });
+
+  it("manter o mesmo CREF não mexe na verificação", async () => {
+    vi.mocked(trainerProfileRepository.findByCref).mockResolvedValue(profile);
+    vi.mocked(trainerProfileRepository.findByUserId).mockResolvedValue(profile);
+    vi.mocked(trainerProfileRepository.upsert).mockImplementation(async (_id, data) => ({ ...profile, ...data }) as any);
+
+    await authService.updateTrainerProfile("trainer-1", "TRAINER", {
+      cref: "123456-g/sp",
+      crefState: "SP" as any,
+      crefCity: "Campinas",
+    });
+
+    expect(trainerProfileRepository.upsert).toHaveBeenCalledWith(
+      "trainer-1",
+      expect.not.objectContaining({ crefStatus: "PENDING" }),
+    );
+  });
+
+  it("não aceita nova carteira de quem já está verificado", async () => {
+    vi.mocked(trainerProfileRepository.findByUserId).mockResolvedValue(profile);
+    await expect(authService.submitCrefCard("trainer-1", "TRAINER", Buffer.from("x"))).rejects.toMatchObject({ status: 400 });
   });
 });
 

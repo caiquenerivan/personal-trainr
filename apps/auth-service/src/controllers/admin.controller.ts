@@ -152,3 +152,36 @@ export async function overview(_req: Request, res: Response): Promise<any> {
     return handleError(res, error, "Admin overview error");
   }
 }
+
+const crefListQuerySchema = z.object({
+  status: z.enum(["PENDING", "VERIFIED", "REJECTED"]).default("PENDING"),
+});
+
+export async function listCrefReviews(req: Request, res: Response): Promise<any> {
+  try {
+    const validation = crefListQuerySchema.safeParse(req.query);
+    if (!validation.success) {
+      return res.status(400).json({ message: "Validation error", errors: validation.error.format() });
+    }
+    return res.status(200).json(await adminService.listCrefReviews(validation.data.status));
+  } catch (error: any) {
+    return handleError(res, error, "Admin list CREF reviews error");
+  }
+}
+
+const crefReviewSchema = z.discriminatedUnion("approve", [
+  z.object({ approve: z.literal(true) }),
+  z.object({ approve: z.literal(false), reason: z.string().trim().min(3, "Informe o motivo").max(300) }),
+]);
+
+export async function reviewCref(req: Request, res: Response): Promise<any> {
+  try {
+    const validation = crefReviewSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({ message: "Validation error", errors: validation.error.format() });
+    }
+    return res.status(200).json(await adminService.reviewCref(req.params.userId as string, validation.data));
+  } catch (error: any) {
+    return handleError(res, error, "Admin review CREF error");
+  }
+}

@@ -3,7 +3,11 @@ import crypto from "crypto";
 import { userRepository } from "../repositories/user.repository";
 import { subscriptionRepository } from "../repositories/subscription.repository";
 import { prisma } from "../lib/prisma";
-import type { PlanTier, Role, SubscriptionStatus } from "../generated/prisma/client";
+import { trainerProfileRepository } from "../repositories/trainerProfile.repository";
+import { crefCardUrl, deleteCrefCard } from "./upload.service";
+import { sendCrefReviewEmail } from "../providers/EmailProvider";
+import { logger } from "../lib/logger";
+import type { CrefStatus, PlanTier, Role, SubscriptionStatus } from "../generated/prisma/client";
 
 function generateTempPassword(): string {
   // 12 random bytes -> base64url, trimmed and padded with a digit so it
@@ -12,6 +16,49 @@ function generateTempPassword(): string {
 }
 
 export const adminService = {
+  // Fila de verificação do CREF, com a foto da carteira por URL assinada.
+  async listCrefReviews(status: CrefStatus) {
+    const [profiles, counts] = await Promise.all([
+      trainerProfileRepository.findForReview(status),
+      trainerProfileRepository.countByStatus(),
+    ]);
+    return {
+      counts: { PENDING: counts.PENDING ?? 0, VERIFIED: counts.VERIFIED ?? 0, REJECTED: counts.REJECTED ?? 0 },
+      trainers: profiles.map(({ crefCardPublicId, user, ...profile }) => ({
+        ...profile,
+        user,
+        cardUrl: crefCardPublicId ? crefCardUrl(crefCardPublicId) : null,
+      })),
+    };
+  },
+
+  async reviewCref(userId: string, decision: { approve: true } | { approve: false; reason: string }) {
+    const profile = await trainerProfileRepository.findByUserId(userId);
+    if (!profile) throw { status: 404, message: "Personal não encontrado" };
+
+    const updated = await trainerProfileRepository.review(userId, {
+      crefStatus: decision.approve ? "VERIFIED" : "REJECTED",
+      crefRejectionReason: decision.approve ? null : decision.reason,
+    });
+    // a foto só serve para a análise: some depois da decisão
+    if (profile.crefCardPublicId) {
+      deleteCrefCard(profile.crefCardPublicId).catch((err) => logger.warn({ err }, "Delete CREF card failed"));
+    }
+
+    const user = await userRepository.findById(userId);
+    if (user) {
+      const profileUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/perfil`;
+      sendCrefReviewEmail(
+        user.email,
+        decision.approve ? { approved: true } : { approved: false, reason: decision.reason },
+        profileUrl,
+      ).catch((err) => logger.warn({ err }, "CREF review email failed"));
+    }
+
+    const { crefCardPublicId, ...rest } = updated;
+    return { trainerProfile: rest };
+  },
+
   async listUsers(params: { role?: Role; isActive?: boolean; search?: string; page: number; pageSize: number }) {
     const skip = (params.page - 1) * params.pageSize;
     const [users, total] = await Promise.all([

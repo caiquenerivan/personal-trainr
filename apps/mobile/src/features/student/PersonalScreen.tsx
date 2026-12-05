@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, Globe, Hash, MessageCircle, Phone, ShieldCheck, Trash2, User } from 'lucide-react-native';
+import { BadgeCheck, Camera, Globe, Hash, MessageCircle, Phone, ShieldCheck, Trash2, User } from 'lucide-react-native';
 import type { LinkedTrainer } from '@personaltrainr/shared';
 import { connectionApi, getErrorMessage } from '../../lib/api';
 import { normalize } from '../../lib/format';
@@ -191,6 +191,11 @@ export function PersonalScreen() {
                       {trainer.name}
                     </Text>
                     <Text style={styles.small}>@{trainer.username}</Text>
+                    {/* a busca só traz personais com CREF conferido */}
+                    <View style={styles.verified}>
+                      <BadgeCheck size={12} color={colors.success} />
+                      <Text style={styles.verifiedText}>CREF verificado</Text>
+                    </View>
                     <View style={styles.ratingRow}>
                       <StarRating value={trainer.avgRating ?? 0} size={12} />
                       <Text style={styles.tiny}>({trainer.ratingCount})</Text>
@@ -254,6 +259,8 @@ function LinkRow({ icon, label, url }: { icon: React.ReactNode; label: string; u
 }
 
 const styles = StyleSheet.create({
+  verified: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  verifiedText: { fontFamily: fonts.bodyBold, fontSize: 10, textTransform: 'uppercase', color: colors.success },
   flex: { flex: 1, minWidth: 0, gap: 2 },
   muted: { color: colors.textSecondary },
   small: { fontSize: 12, color: colors.textSecondary },

@@ -11,6 +11,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { PlanLocked } from '../../components/PlanLocked';
 import { ScrollScreen } from '../../components/ScrollScreen';
 import { Text } from '../../components/Text';
+import { CrefStatusBanner } from './CrefStatusBanner';
 import { colors, fonts, radius } from '../../theme';
 
 function greeting(): string {
@@ -43,6 +44,8 @@ export function TrainerDashboardScreen() {
         title={firstName ? `${greeting()}, ${firstName}` : greeting()}
         description="Resumo dos seus alunos, atividade recente e rotinas mais usadas."
       />
+
+      <CrefStatusBanner />
 
       {isPending ? (
         Array.from({ length: 4 }).map((_, i) => <View key={i} style={styles.skeleton} />)

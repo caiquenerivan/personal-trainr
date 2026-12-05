@@ -5,6 +5,7 @@ import { StarRating } from '../components/StarRating';
 import {
   User, Search, ShieldCheck, MessageCircle, X,
   Phone, Globe, Camera, Trash2, Hash, MapPin,
+  BadgeCheck,
 } from 'lucide-react';
 
 type SearchResult = {
@@ -370,7 +371,13 @@ export function StudentPersonalPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="font-title text-lg uppercase tracking-wide text-text-primary">{trainer.name}</h3>
-                        <p className="mt-0.5 truncate text-xs text-text-secondary">@{trainer.username}</p>
+                        <p className="mt-0.5 flex items-center gap-2 truncate text-xs text-text-secondary">
+                          @{trainer.username}
+                          {/* a busca só traz personais com CREF conferido */}
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-green-400">
+                            <BadgeCheck size={12} /> CREF verificado
+                          </span>
+                        </p>
                         <div className="mt-1 flex items-center gap-1.5">
                           <StarRating value={trainer.avgRating ?? 0} readOnly size={12} />
                           {trainer.avgRating != null && (

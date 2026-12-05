@@ -92,13 +92,32 @@ export type TrainerProfileData = {
   website?: string | null;
 };
 
+export type CrefStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+// Perfil como o servidor devolve: com a situação da verificação do CREF.
+export type TrainerProfile = TrainerProfileData & {
+  crefStatus: CrefStatus;
+  hasCrefCard: boolean;
+  crefSubmittedAt: string | null;
+  crefReviewedAt: string | null;
+  crefRejectionReason: string | null;
+};
+
 export async function getTrainerProfile() {
-  const response = await api.get<{ trainerProfile: TrainerProfileData | null }>('/api/users/trainer-profile');
+  const response = await api.get<{ trainerProfile: TrainerProfile | null }>('/api/users/trainer-profile');
   return response.data;
 }
 
 export async function updateTrainerProfile(data: TrainerProfileData) {
-  const response = await api.put<{ trainerProfile: TrainerProfileData }>('/api/users/trainer-profile', data);
+  const response = await api.put<{ trainerProfile: TrainerProfile }>('/api/users/trainer-profile', data);
+  return response.data;
+}
+
+// Foto da carteira do CREF, para o admin conferir.
+export async function uploadCrefCard(file: File) {
+  const formData = new FormData();
+  formData.append('card', file);
+  const response = await api.put<{ trainerProfile: TrainerProfile }>('/api/users/trainer-profile/cref-card', formData);
   return response.data;
 }
 

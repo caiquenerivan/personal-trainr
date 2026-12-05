@@ -100,7 +100,8 @@ function calculateWeeklyStreak(weekCounts: Map<string, number>, weeklyGoal: numb
 export const trainerService = {
   async listAll() {
     const trainers = await prisma.user.findMany({
-      where: { role: "TRAINER" },
+      // só quem teve o CREF conferido aparece na busca; os demais recebem alunos pelo link de convite
+      where: { role: "TRAINER", isActive: true, trainerProfile: { crefStatus: "VERIFIED" } },
       select: {
         id: true,
         name: true,
@@ -135,6 +136,8 @@ export const trainerService = {
     const trainers = await prisma.user.findMany({
       where: {
         role: "TRAINER",
+        isActive: true,
+        trainerProfile: { crefStatus: "VERIFIED" },
         OR: [
           { name: { contains: q, mode: "insensitive" } },
           { username: { contains: q, mode: "insensitive" } },
@@ -185,6 +188,7 @@ export const trainerService = {
         name: true,
         avatarUrl: true,
         bio: true,
+        trainerProfile: { select: { crefStatus: true } },
       },
     });
 
@@ -192,7 +196,8 @@ export const trainerService = {
       throw { status: 404, message: "Personal não encontrado" };
     }
 
-    return { trainer };
+    const { trainerProfile, ...rest } = trainer;
+    return { trainer: { ...rest, crefVerified: trainerProfile?.crefStatus === "VERIFIED" } };
   },
 
   async getDashboard(trainerId: string) {

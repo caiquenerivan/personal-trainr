@@ -9,12 +9,18 @@ import type {
   StudentProgress,
   Subscription,
   TrainerDashboard,
+  TrainerProfile,
   TrainerStudent,
 } from '../types/trainer';
 import type { ExerciseLoadHistory, ExerciseLoadSummary } from '../types/workout';
 
 export function createTrainerApi(api: AxiosInstance) {
   return {
+    async getTrainerProfile() {
+      const response = await api.get<{ trainerProfile: TrainerProfile | null }>('/api/users/trainer-profile');
+      return response.data.trainerProfile;
+    },
+
     async getDashboard() {
       const response = await api.get<TrainerDashboard>('/api/trainers/dashboard');
       return response.data;

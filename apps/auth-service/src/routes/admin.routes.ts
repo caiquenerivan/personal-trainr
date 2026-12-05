@@ -9,6 +9,8 @@ import {
   listSubscriptions,
   updateSubscription,
   overview,
+  listCrefReviews,
+  reviewCref,
 } from "../controllers/admin.controller";
 import { requireAdmin } from "../middlewares/require-admin.middleware";
 import { require2FAForAdmin } from "../middlewares/require-2fa-admin.middleware";
@@ -28,6 +30,9 @@ router.post("/users/:id/reset-password", resetUserPassword);
 router.delete("/users/:id", deleteUser);
 
 router.get("/subscriptions", listSubscriptions);
+
+router.get("/cref", listCrefReviews);
+router.post("/cref/:userId/review", reviewCref);
 router.put("/subscriptions/:userId", updateSubscription);
 
 export default router;

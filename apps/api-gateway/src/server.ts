@@ -87,6 +87,7 @@ const adminAuthRoutes: [string, string][] = [
   ["/api/admin/overview", "/api/admin/overview"],
   ["/api/admin/users", "/api/admin/users"],
   ["/api/admin/subscriptions", "/api/admin/subscriptions"],
+  ["/api/admin/cref", "/api/admin/cref"],
 ];
 for (const [mountPath, targetPath] of adminAuthRoutes) {
   app.use(mountPath, authenticate, proxyTo(AUTH_SERVICE_URL, targetPath));

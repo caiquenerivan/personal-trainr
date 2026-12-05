@@ -5,6 +5,7 @@ import {
   changePassword,
   getTrainerProfile,
   updateTrainerProfile,
+  submitCrefCard,
   getSubscription,
   setupTwoFactor,
   confirmTwoFactor,
@@ -20,6 +21,7 @@ router.put("/profile", upload.single("avatar"), updateProfile);
 router.put("/change-password", changePassword);
 router.get("/trainer-profile", getTrainerProfile);
 router.put("/trainer-profile", updateTrainerProfile);
+router.put("/trainer-profile/cref-card", upload.single("card"), submitCrefCard);
 router.get("/subscription", getSubscription);
 router.post("/2fa/setup", setupTwoFactor);
 router.post("/2fa/confirm", confirmTwoFactor);

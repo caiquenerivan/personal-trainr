@@ -23,7 +23,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { DateInput } from '../components/DateInput';
-import { updateProfile, changePassword, getTrainerProfile, updateTrainerProfile } from '../api/student';
+import { updateProfile, changePassword, getTrainerProfile, updateTrainerProfile, type TrainerProfile } from '../api/student';
+import { CrefVerificationCard } from '../components/CrefVerificationCard';
 import { getTrainerRating } from '../api/connections';
 import { getSubscription, checkout, SubscriptionData, PlanTier } from '../api/billing';
 import { StarRating } from '../components/StarRating';
@@ -120,7 +121,12 @@ export function TrainerPerfilPage() {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('perfil');
+  // ?aba=profissional abre direto na verificação do CREF (link do painel)
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
+    const aba = new URLSearchParams(window.location.search).get('aba');
+    return aba === 'profissional' || aba === 'assinatura' || aba === 'conta' ? aba : 'perfil';
+  });
+  const [crefProfile, setCrefProfile] = useState<TrainerProfile | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -147,6 +153,7 @@ export function TrainerPerfilPage() {
       getTrainerProfile()
         .then(({ trainerProfile }) => {
           if (!trainerProfile) return;
+          setCrefProfile(trainerProfile);
           setCref(trainerProfile.cref ?? '');
           setCrefState(trainerProfile.crefState ?? '');
           setCrefCity(trainerProfile.crefCity ?? '');
@@ -273,6 +280,7 @@ export function TrainerPerfilPage() {
         specialties: specialties || null,
         website: website || null,
       });
+      setCrefProfile(trainerProfile);
       setCref(trainerProfile.cref ?? '');
       setCrefState(trainerProfile.crefState ?? '');
       setCrefCity(trainerProfile.crefCity ?? '');
@@ -656,6 +664,8 @@ export function TrainerPerfilPage() {
       )}
 
       {activeTab === 'profissional' && (
+        <div className="max-w-2xl space-y-6">
+        {crefProfile && <CrefVerificationCard profile={crefProfile} onUpdated={setCrefProfile} />}
         <form
           onSubmit={handleProfessionalSubmit}
           className="rounded-2xl border border-border/60 bg-card p-6 md:p-8 max-w-2xl animate-fade-in shadow-xl shadow-black/30 hover:shadow-[0_0_25px_rgba(175,145,80,0.3)] transition-all duration-300"
@@ -680,7 +690,7 @@ export function TrainerPerfilPage() {
                       type="text"
                       value={cref}
                       onChange={(e) => setCref(e.target.value)}
-                      placeholder="Ex: 123456-G"
+                      placeholder="Ex: 012345-G/SP"
                       required
                       className="w-full rounded-lg border border-border bg-base p-3 pl-10 text-text-primary font-body text-sm outline-none focus:border-accent transition"
                     />
@@ -788,6 +798,7 @@ export function TrainerPerfilPage() {
             </div>
           )}
         </form>
+        </div>
       )}
 
       {activeTab === 'assinatura' && (

@@ -3,12 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { api } from '../api/client';
 import { createConnection } from '../api/connections';
+import { BadgeCheck } from 'lucide-react';
 
 type TrainerData = {
   id: string;
   name: string;
   avatarUrl: string | null;
   bio: string | null;
+  crefVerified?: boolean;
 };
 
 export function ConvitePage() {
@@ -111,6 +113,14 @@ export function ConvitePage() {
           <h1 className="mt-6 font-title text-2xl uppercase tracking-wider text-text-primary">
             {trainer?.name} convidou você para treinar!
           </h1>
+
+          {trainer?.crefVerified ? (
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-xs font-bold uppercase text-green-400">
+              <BadgeCheck size={14} /> CREF verificado
+            </span>
+          ) : (
+            <span className="mt-3 inline-block text-xs text-text-secondary">CREF em verificação</span>
+          )}
 
           {trainer?.bio && (
             <p className="mt-4 font-body text-sm leading-relaxed text-text-secondary">

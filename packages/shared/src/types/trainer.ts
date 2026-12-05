@@ -119,3 +119,20 @@ export type ExercisePayload = {
   gifUrl?: string | null;
   observations?: string | null;
 };
+
+export type CrefStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+// Perfil profissional do personal logado, com a situação da verificação do CREF.
+export type TrainerProfile = {
+  cref: string;
+  crefState: string;
+  crefCity: string;
+  experienceYears: number | null;
+  specialties: string | null;
+  website: string | null;
+  crefStatus: CrefStatus;
+  hasCrefCard: boolean;
+  crefSubmittedAt: string | null;
+  crefReviewedAt: string | null;
+  crefRejectionReason: string | null;
+};

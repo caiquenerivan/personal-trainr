@@ -42,6 +42,7 @@ const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage').t
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage })));
 const AdminSubscriptionsPage = lazy(() => import('./pages/admin/AdminSubscriptionsPage').then((m) => ({ default: m.AdminSubscriptionsPage })));
 const AdminExercisesPage = lazy(() => import('./pages/admin/AdminExercisesPage').then((m) => ({ default: m.AdminExercisesPage })));
+const AdminCrefPage = lazy(() => import('./pages/admin/AdminCrefPage').then((m) => ({ default: m.AdminCrefPage })));
 const AdminFeedbackPage = lazy(() => import('./pages/admin/AdminFeedbackPage').then((m) => ({ default: m.AdminFeedbackPage })));
 const FeedbackPage = lazy(() => import('./pages/FeedbackPage').then((m) => ({ default: m.FeedbackPage })));
 const AdminPerfilPage = lazy(() => import('./pages/admin/AdminPerfilPage').then((m) => ({ default: m.AdminPerfilPage })));
@@ -116,6 +117,7 @@ export function AppRouter() {
             <Route path="/admin/assinaturas" element={<AdminSubscriptionsPage />} />
             <Route path="/admin/exercicios" element={<AdminExercisesPage />} />
             <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
+            <Route path="/admin/cref" element={<AdminCrefPage />} />
             <Route path="/admin/perfil" element={<AdminPerfilPage />} />
           </Route>
         </Route>

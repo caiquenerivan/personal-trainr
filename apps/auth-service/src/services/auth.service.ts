@@ -7,8 +7,11 @@ import { userRepository } from "../repositories/user.repository";
 import type { CreateUserData } from "../repositories/user.repository";
 import { passwordResetTokenRepository } from "../repositories/passwordResetToken.repository";
 import { emailVerificationTokenRepository } from "../repositories/emailVerificationToken.repository";
+import { normalizeCref } from "../lib/cref";
+import { uploadCrefCard, deleteCrefCard } from "./upload.service";
 import { trainerProfileRepository } from "../repositories/trainerProfile.repository";
 import type { TrainerProfileData } from "../repositories/trainerProfile.repository";
+import type { TrainerProfile } from "../generated/prisma/client";
 import { subscriptionRepository } from "../repositories/subscription.repository";
 import { refreshTokenRepository } from "../repositories/refreshToken.repository";
 import { PLAN_STUDENT_LIMITS } from "../config/plans";
@@ -191,6 +194,9 @@ export const authService = {
       if (!data.cref || !data.crefState || !data.crefCity) {
         throw { status: 400, message: "Registro CREF, UF e cidade são obrigatórios para personal trainers" };
       }
+      const check = normalizeCref(data.cref, data.crefState);
+      if (!check.ok) throw { status: 400, message: check.message };
+      data.cref = check.cref;
       const existingCref = await trainerProfileRepository.findByCref(data.cref);
       if (existingCref) {
         throw { status: 400, message: "Este registro CREF já está cadastrado" };
@@ -443,7 +449,7 @@ export const authService = {
       throw { status: 403, message: "Apenas treinadores possuem perfil profissional" };
     }
     const trainerProfile = await trainerProfileRepository.findByUserId(userId);
-    return { trainerProfile };
+    return { trainerProfile: trainerProfile && publicTrainerProfile(trainerProfile) };
   },
 
   async updateTrainerProfile(userId: string, role: string, data: TrainerProfileData) {
@@ -451,13 +457,47 @@ export const authService = {
       throw { status: 403, message: "Apenas treinadores possuem perfil profissional" };
     }
 
+    const check = normalizeCref(data.cref, data.crefState);
+    if (!check.ok) throw { status: 400, message: check.message };
+    data = { ...data, cref: check.cref };
+
     const existingCref = await trainerProfileRepository.findByCref(data.cref);
     if (existingCref && existingCref.userId !== userId) {
       throw { status: 400, message: "Este registro CREF já está cadastrado" };
     }
 
-    const trainerProfile = await trainerProfileRepository.upsert(userId, data);
-    return { trainerProfile };
+    // CREF ou UF novos: a verificação anterior não vale mais
+    const current = await trainerProfileRepository.findByUserId(userId);
+    const crefChanged = !current || current.cref !== data.cref || current.crefState !== data.crefState;
+    if (crefChanged && current?.crefCardPublicId) {
+      await deleteCrefCard(current.crefCardPublicId).catch(() => {});
+    }
+
+    const trainerProfile = await trainerProfileRepository.upsert(
+      userId,
+      crefChanged
+        ? { ...data, crefStatus: "PENDING", crefCardPublicId: null, crefSubmittedAt: null, crefReviewedAt: null, crefRejectionReason: null }
+        : data,
+    );
+    return { trainerProfile: publicTrainerProfile(trainerProfile) };
+  },
+
+  // Foto da carteira do CREF para o admin conferir com a busca do CONFEF.
+  async submitCrefCard(userId: string, role: string, file: Buffer) {
+    if (role !== "TRAINER") {
+      throw { status: 403, message: "Apenas treinadores possuem perfil profissional" };
+    }
+    const current = await trainerProfileRepository.findByUserId(userId);
+    if (!current) {
+      throw { status: 400, message: "Cadastre seu CREF antes de enviar a carteira" };
+    }
+    if (current.crefStatus === "VERIFIED") {
+      throw { status: 400, message: "Seu CREF já está verificado" };
+    }
+    const publicId = await uploadCrefCard(file);
+    if (current.crefCardPublicId) await deleteCrefCard(current.crefCardPublicId).catch(() => {});
+    const trainerProfile = await trainerProfileRepository.setCrefCard(userId, publicId);
+    return { trainerProfile: publicTrainerProfile(trainerProfile) };
   },
 
   async setupTwoFactor(userId: string) {
@@ -583,3 +623,9 @@ export const authService = {
     };
   },
 };
+
+// Perfil profissional sem o id interno da foto da carteira.
+export function publicTrainerProfile(profile: TrainerProfile) {
+  const { crefCardPublicId, ...rest } = profile;
+  return { ...rest, hasCrefCard: !!crefCardPublicId };
+}

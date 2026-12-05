@@ -188,7 +188,7 @@ export function RegisterPage() {
                       type="text"
                       value={cref}
                       onChange={(e) => setCref(e.target.value)}
-                      placeholder="Ex: 123456-G"
+                      placeholder="Ex: 012345-G"
                       className="h-12 w-full rounded-lg border border-border bg-base px-3 text-text-primary outline-none focus:border-accent"
                       required
                     />
@@ -221,6 +221,10 @@ export function RegisterPage() {
                     required
                   />
                 </label>
+                <p className="text-xs leading-relaxed text-text-secondary">
+                  Use o número da sua carteira (ex.: 012345-G) e a UF do conselho que a emitiu. Depois de entrar, envie
+                  uma foto da carteira no seu perfil para ganhar o selo de CREF verificado.
+                </p>
               </div>
             )}
 

@@ -1,3 +1,4 @@
+import { CrefStatusBanner } from '../components/CrefStatusBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AxiosError } from 'axios';
@@ -211,6 +212,8 @@ export function DashboardPage() {
           <ArrowUpRight size={14} />
         </button>
       </div>
+
+      <CrefStatusBanner />
 
       {/* ─── Metrics Grid ─────────────────────────────────── */}
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

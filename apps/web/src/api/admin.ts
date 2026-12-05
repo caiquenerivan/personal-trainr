@@ -177,3 +177,30 @@ export async function listConnections() {
 export async function removeConnection(id: string) {
   await api.delete(`/api/admin/connections/${id}`);
 }
+
+export type CrefStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+export type CrefReview = {
+  userId: string;
+  cref: string;
+  crefState: string;
+  crefCity: string;
+  crefStatus: CrefStatus;
+  crefSubmittedAt: string | null;
+  crefReviewedAt: string | null;
+  crefRejectionReason: string | null;
+  cardUrl: string | null;
+  user: { id: string; name: string; email: string; username: string; avatarUrl: string | null; createdAt: string };
+};
+
+export async function listCrefReviews(status: CrefStatus) {
+  const response = await api.get<{ trainers: CrefReview[]; counts: Record<CrefStatus, number> }>('/api/admin/cref', {
+    params: { status },
+  });
+  return response.data;
+}
+
+export async function reviewCref(userId: string, decision: { approve: true } | { approve: false; reason: string }) {
+  const response = await api.post(`/api/admin/cref/${userId}/review`, decision);
+  return response.data;
+}

@@ -387,6 +387,28 @@ export async function updateTrainerProfile(req: Request, res: Response): Promise
   }
 }
 
+// Foto da carteira do CREF (multipart, campo "card").
+export async function submitCrefCard(req: Request, res: Response): Promise<any> {
+  try {
+    const userId = req.headers["x-user-id"] as string;
+    const role = req.headers["x-user-role"] as string;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    if (!req.file) {
+      return res.status(400).json({ message: "Envie a foto da carteira do CREF" });
+    }
+    const result = await authService.submitCrefCard(userId, role, req.file.buffer);
+    return res.status(200).json(result);
+  } catch (error: any) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
+    logger.error({ err: error }, "Submit CREF card error");
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
   newPassword: passwordSchema,
