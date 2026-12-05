@@ -64,6 +64,14 @@ const config: ExpoConfig = {
       { androidAppId: admobAndroidAppId, iosAppId: admobIosAppId },
     ],
     [
+      'expo-image-picker',
+      {
+        photosPermission: 'O Personal Trainr usa suas fotos para a foto de perfil e a carteira do CREF.',
+        cameraPermission: 'O Personal Trainr usa a câmera para a foto de perfil e a foto da carteira do CREF.',
+        microphonePermission: false,
+      },
+    ],
+    [
       'expo-notifications',
       {
         icon: './assets/notification-icon.png',

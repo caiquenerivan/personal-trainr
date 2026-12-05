@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AssignRoutinePayload, ExercisePayload, RoutinePayload } from '@personaltrainr/shared';
+import type { AssignRoutinePayload, ExercisePayload, RoutinePayload, TrainerProfile } from '@personaltrainr/shared';
 import { trainerApi } from '../lib/api';
 import { useAuth } from '../stores/auth';
 
@@ -12,6 +12,19 @@ function useKey() {
 export function useTrainerDashboard() {
   const key = useKey();
   return useQuery({ queryKey: key('dashboard'), queryFn: () => trainerApi.getDashboard(), retry: false });
+}
+
+// Perfil profissional (e verificação do CREF) do personal logado.
+export function useTrainerProfile() {
+  const key = useKey();
+  return useQuery({ queryKey: key('trainer-profile'), queryFn: () => trainerApi.getTrainerProfile() });
+}
+
+// Atualiza o cache depois de salvar o perfil ou enviar a carteira.
+export function useSetTrainerProfile() {
+  const key = useKey();
+  const queryClient = useQueryClient();
+  return (profile: TrainerProfile) => queryClient.setQueryData(key('trainer-profile'), profile);
 }
 
 export function useStudents() {
